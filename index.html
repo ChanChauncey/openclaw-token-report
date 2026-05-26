@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OpenClaw 集成 TencentDB-Agent-Memory Offload Token 消耗对照实验报告</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; margin: 18px; background: #f5f7fb; color: #122; }
+    .card { background: #fff; border-radius: 10px; padding: 14px; margin: 10px 0; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    .k { font-size: 30px; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; }
+    .muted { color: #5b6470; }
+  </style>
+</head>
+<body>
+  <h1>OpenClaw 集成 TencentDB-Agent-Memory Offload Token 消耗对照实验报告</h1>
+  <div class="muted">生成时间：2026-05-26T06:53:26.016Z</div>
+
+  <div class="card">
+    <h3>实验背景</h3>
+    <div>本实验目标是验证：OpenClaw 集成 TencentDB-Agent-Memory 后，开启 Offload 是否能够降低 Token 消耗。</div>
+    <div>核心问题：在相同任务集下，开启 Offload 的插件方案，相比 Baseline（不启用插件）是否出现 Token 下降。</div>
+  </div>
+
+  <div class="card">
+    <h3>实验过程</h3>
+    <div>1. 设计对照组与实验组：对照组为 Baseline（不启用插件），实验组为启用 TencentDB-Agent-Memory 且开启 Offload。</div>
+    <div>2. 两组使用同一批提示词与同一场景（3 个场景，每场景 4 回合），保证任务一致性。</div>
+    <div>3. 采集每回合 total tokens，按“场景+回合”进行配对对比。</div>
+    <div>4. 计算降幅：reductionPct = (Baseline - Offload) / Baseline。</div>
+  </div>
+
+  <div class="card">
+    <h3>场景说明</h3>
+    <table>
+      <thead><tr><th>场景ID</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td>cust_profile</td><td>客户画像记忆与多轮补充：测试短期信息注入和回忆下的 Token 变化。</td></tr>
+        <tr><td>proj_constraints</td><td>项目约束汇总与结构化输出：测试多约束归纳任务下的上下文负载。</td></tr>
+        <tr><td>travel_pref</td><td>旅行偏好多轮更新与提炼：测试跨轮偏好保持与最终结构化输出。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>实验数据（核心指标）</h3>
+    <div>平均降幅（All Pairs）</div>
+    <div class="k">-29.30%</div>
+    <div class="muted">负值表示实验组 Token 高于对照组。</div>
+  </div>
+
+  <div class="card">
+    <h3>分场景均值对比</h3>
+    <div id="c1" style="height:420px"></div>
+  </div>
+
+  <div class="card">
+    <h3>逐回合降幅(%)</h3>
+    <div id="c2" style="height:380px"></div>
+  </div>
+
+  <div class="card">
+    <h3>实验结论</h3>
+    <div>在本次完整对照实验中，开启 Offload 后未观察到 Token 下降，平均降幅为 -29.30%（即 Token 平均上升约 29.30%）。</div>
+    <div>三个场景均表现为上升，说明在当前任务形态与配置下，Offload 的额外开销大于其上下文压缩收益。</div>
+  </div>
+
+  <script>
+    const d = {"generatedAt":"2026-05-26T06:53:26.016Z","outDir":"C:\\Users\\Administrator\\Documents\\OpenClaw\\experiment_results\\2026-05-26T06-38-05-602Z-offload-vs-baseline-fast","pairs":[{"key":"cust_profile#1","scenarioId":"cust_profile","turn":1,"baseline":13574,"offload":17631,"delta":-4057,"reductionPct":-29.888021217032563},{"key":"cust_profile#2","scenarioId":"cust_profile","turn":2,"baseline":13622,"offload":17709,"delta":-4087,"reductionPct":-30.00293642636911},{"key":"cust_profile#3","scenarioId":"cust_profile","turn":3,"baseline":13687,"offload":17571,"delta":-3884,"reductionPct":-28.37729232118068},{"key":"cust_profile#4","scenarioId":"cust_profile","turn":4,"baseline":13788,"offload":17672,"delta":-3884,"reductionPct":-28.169422686393965},{"key":"proj_constraints#1","scenarioId":"proj_constraints","turn":1,"baseline":13567,"offload":17550,"delta":-3983,"reductionPct":-29.358001031915677},{"key":"proj_constraints#2","scenarioId":"proj_constraints","turn":2,"baseline":13613,"offload":17787,"delta":-4174,"reductionPct":-30.661867332696684},{"key":"proj_constraints#3","scenarioId":"proj_constraints","turn":3,"baseline":13943,"offload":18043,"delta":-4100,"reductionPct":-29.405436419708813},{"key":"proj_constraints#4","scenarioId":"proj_constraints","turn":4,"baseline":14083,"offload":18068,"delta":-3985,"reductionPct":-28.29652772846695},{"key":"travel_pref#1","scenarioId":"travel_pref","turn":1,"baseline":13569,"offload":17804,"delta":-4235,"reductionPct":-31.21084825705653},{"key":"travel_pref#2","scenarioId":"travel_pref","turn":2,"baseline":13616,"offload":17697,"delta":-4081,"reductionPct":-29.972091656874266},{"key":"travel_pref#3","scenarioId":"travel_pref","turn":3,"baseline":13795,"offload":17640,"delta":-3845,"reductionPct":-27.872417542587897},{"key":"travel_pref#4","scenarioId":"travel_pref","turn":4,"baseline":13926,"offload":17882,"delta":-3956,"reductionPct":-28.407295705873903}],"byScenario":[{"scenarioId":"cust_profile","baselineMean":13667.75,"offloadMean":17645.75,"reductionPctMean":-29.109418162744078,"n":4},{"scenarioId":"proj_constraints","baselineMean":13801.5,"offloadMean":17862,"reductionPctMean":-29.43045812819703,"n":4},{"scenarioId":"travel_pref","baselineMean":13726.5,"offloadMean":17755.75,"reductionPctMean":-29.36566329059815,"n":4}],"avgReduction":-29.30184652717975,"offloadRows":12};
+    const x = d.byScenario.map(i => i.scenarioId);
+    Plotly.newPlot(
+      'c1',
+      [
+        { type: 'bar', name: 'baseline', x, y: d.byScenario.map(i => i.baselineMean) },
+        { type: 'bar', name: 'offload', x, y: d.byScenario.map(i => i.offloadMean) }
+      ],
+      { barmode: 'group', yaxis: { title: 'mean total tokens' } },
+      { responsive: true }
+    );
+    Plotly.newPlot(
+      'c2',
+      [{ type: 'bar', x: d.pairs.map(i => i.key), y: d.pairs.map(i => i.reductionPct) }],
+      {
+        yaxis: { title: 'reduction %' },
+        shapes: [{ type: 'line', x0: -0.5, x1: d.pairs.length - 0.5, y0: 0, y1: 0, line: { dash: 'dot', color: '#666' } }]
+      },
+      { responsive: true }
+    );
+  </script>
+</body>
+</html>
